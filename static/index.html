@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0f172a">
+    <title>LAN Share v3.7.1 — Multi-recipient Transfers</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" defer></script>
+  </head>
+  <body class="booting">
+    <a class="skip-link" href="#host-main">Skip to host content</a>
+    <a class="skip-link client-skip-link" href="#mobile-main">Skip to device content</a>
+    <div class="ambient ambient-one" aria-hidden="true"></div>
+    <div class="ambient ambient-two" aria-hidden="true"></div>
+
+    <div class="boot-screen" id="boot-screen" role="status">
+      <div class="brand-mark brand-mark-large" aria-hidden="true">
+        <svg viewBox="0 0 48 48"><path d="M14 16.5A6.5 6.5 0 1 0 14 29.5M34 16.5A6.5 6.5 0 1 1 34 29.5M17 23h14"/><circle cx="14" cy="23" r="3"/><circle cx="34" cy="23" r="3"/></svg>
+      </div>
+      <p>Connecting to LAN Share…</p>
+    </div>
+
+    <div class="host-shell" id="host-shell" hidden>
+      <aside class="sidebar">
+        <a class="brand" href="#overview" aria-label="LAN Share home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 48 48"><path d="M14 16.5A6.5 6.5 0 1 0 14 29.5M34 16.5A6.5 6.5 0 1 1 34 29.5M17 23h14"/><circle cx="14" cy="23" r="3"/><circle cx="34" cy="23" r="3"/></svg>
+          </span>
+          <span><strong>LAN Share</strong><small>Management Center</small></span>
+        </a>
+
+        <nav class="side-nav" aria-label="Host sections">
+          <button class="nav-item active" data-view="overview">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4v9Zm0 7h6v-4H4v4Zm10 0h6v-9h-6v9Zm0-16v4h6V4h-6Z"/></svg>
+            Overview
+          </button>
+          <button class="nav-item" data-view="transfers">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11l-3-3M18 7l-3 3M17 17H6l3 3M6 17l3-3"/></svg>
+            Transfers
+            <span class="nav-count" id="nav-transfer-count">0</span>
+          </button>
+          <button class="nav-item" data-view="devices">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="13" height="10" rx="2"/><path d="M7 19h5M9.5 15v4M18 9h3v9h-6v-1"/></svg>
+            Devices
+            <span class="nav-count" id="nav-device-count">0</span>
+          </button>
+          <button class="nav-item" data-view="management">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5M8 17h3"/></svg>
+            History
+            <span class="nav-count" id="nav-activity-count">0</span>
+          </button>
+          <button class="nav-item" data-view="system">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3A1.7 1.7 0 0 0 10 3v-.2h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1Z"/></svg>
+            System
+          </button>
+          <button class="nav-item" data-view="connect">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/><path d="M8 8h3v3H8zM14 8h2M14 11h3M8 14h2M8 17h3M13 14h3v3h-3z"/></svg>
+            Connect
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="server-mini">
+            <span class="status-dot online"></span>
+            <div><strong>Server online</strong><small id="sidebar-address">Loading…</small></div>
+          </div>
+          <button class="icon-button theme-toggle" aria-label="Toggle color theme" title="Toggle color theme">
+            <svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"/></svg>
+            <svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg>
+          </button>
+        </div>
+      </aside>
+
+      <main class="host-main" id="host-main" tabindex="-1">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow" id="view-eyebrow">Host control center</p>
+            <h1 id="view-title">Good to see you</h1>
+          </div>
+          <div class="topbar-actions">
+            <span class="live-pill"><span class="pulse-dot"></span><span id="online-label">0 devices online</span></span>
+            <button class="icon-button activity-button" type="button" data-view="management" aria-label="Open activity notifications" title="Activity notifications">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+              <span id="activity-unread" hidden>0</span>
+            </button>
+            <button class="privacy-toggle" type="button" aria-pressed="false" aria-label="Turn on File Safe View">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="M8.5 12s1.3-2.5 3.5-2.5 3.5 2.5 3.5 2.5-1.3 2.5-3.5 2.5S8.5 12 8.5 12Z"/><circle cx="12" cy="12" r="1"/></svg>
+              <span class="privacy-toggle-label">File Safe View</span>
+              <i aria-hidden="true"></i>
+            </button>
+            <button class="icon-button privacy-settings-button" type="button" aria-label="Open transfer settings" title="Transfer settings">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h3M11 12h9M4 18h8M16 18h4"/><circle cx="16" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="14" cy="18" r="2"/></svg>
+            </button>
+            <button class="primary-button compact" data-view="transfers">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11l-3-3M18 7l-3 3M17 17H6l3 3M6 17l3-3"/></svg>
+              Send files
+            </button>
+          </div>
+        </header>
+
+        <section class="view active" data-page="overview" aria-labelledby="view-title">
+          <div class="overview-hero">
+            <div class="hero-copy">
+              <span class="hero-kicker"><span class="pulse-dot"></span>Ready on your local network</span>
+              <h2>Bring every screen<br><span>into the same room.</span></h2>
+              <p>Scan once, give the device a name, and it stays recognized whenever it returns.</p>
+              <div class="hero-actions">
+                <button class="primary-button" data-view="transfers">Send private files</button>
+                <button class="text-button copy-url">Copy network address</button>
+              </div>
+            </div>
+            <div class="orbit-visual" aria-hidden="true">
+              <div class="orbit-ring orbit-ring-one"></div>
+              <div class="orbit-ring orbit-ring-two"></div>
+              <div class="host-node"><span class="brand-mark"><svg viewBox="0 0 48 48"><path d="M14 16.5A6.5 6.5 0 1 0 14 29.5M34 16.5A6.5 6.5 0 1 1 34 29.5M17 23h14"/><circle cx="14" cy="23" r="3"/><circle cx="34" cy="23" r="3"/></svg></span></div>
+              <span class="orbit-device device-phone"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M10 5h4M11 19h2"/></svg></span>
+              <span class="orbit-device device-laptop"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="12" rx="2"/><path d="M2 19h20"/></svg></span>
+              <span class="orbit-device device-tablet"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="17.5" r=".7"/></svg></span>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <article class="stat-card violet"><span class="stat-icon"><svg viewBox="0 0 24 24"><path d="M5 12.5 9.2 17 19 7"/></svg></span><div><strong id="stat-online">0</strong><span>Online now</span></div></article>
+            <article class="stat-card cyan"><span class="stat-icon"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 19h14"/></svg></span><div><strong id="stat-incoming">0</strong><span>In your inbox</span></div></article>
+            <article class="stat-card amber"><span class="stat-icon"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/><path d="m13 16 2 2 5-6"/></svg></span><div><strong id="stat-delivered">0</strong><span>Delivered</span></div></article>
+            <article class="stat-card rose"><span class="stat-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><strong id="stat-uptime">0m</strong><span>Server uptime</span></div></article>
+          </div>
+
+          <div class="section-card recent-card">
+            <div class="section-heading">
+              <div><p class="eyebrow">Live presence</p><h3>Recently seen devices</h3></div>
+              <button class="text-button" data-view="devices">View all</button>
+            </div>
+            <div class="device-list compact-list" id="recent-device-list"></div>
+          </div>
+        </section>
+
+        <section class="view" data-page="transfers">
+          <div class="section-banner transfers-banner">
+            <div><span class="banner-icon"><svg viewBox="0 0 24 24"><path d="M7 7h11l-3-3M18 7l-3 3M17 17H6l3 3M6 17l3-3"/></svg></span><p class="eyebrow">End-to-end encrypted</p><h2>Send to trusted devices</h2><p>Each selected device receives an independently encrypted transfer. The host stores only authenticated ciphertext and wrapped keys.</p></div>
+            <div class="transfer-orb"><span class="orb-arrow">↗</span><strong id="transfer-banner-count">0</strong><small>transfers</small></div>
+          </div>
+
+          <div class="desktop-transfer-grid">
+            <article class="transfer-compose section-card">
+              <div class="section-heading"><div><p class="eyebrow">New transfer</p><h3>Choose recipients</h3></div><span class="step-chip">1 of 2</span></div>
+              <div class="recipient-list" id="host-recipient-list"></div>
+              <div class="drop-zone" id="host-drop-zone" tabindex="0" role="button" aria-label="Choose files to send">
+                <input id="host-file-input" type="file" multiple hidden>
+                <span class="drop-icon"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M5 20h14"/></svg></span>
+                <strong>Drop files here</strong>
+                <p>or click to browse · multiple files supported</p>
+              </div>
+              <div class="upload-queue" id="host-upload-queue"></div>
+              <div class="transfer-security-panel">
+                <div class="encryption-readiness"><span class="security-state-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg></span><div><strong>End-to-end encryption</strong><small id="host-encryption-state">Preparing this browser's identity…</small></div></div>
+                <div class="lifecycle-options">
+                  <label><span>Expires</span><select id="host-transfer-expiry"><option value="0">Never</option><option value="3600">1 hour</option><option value="86400" selected>24 hours</option><option value="604800">7 days</option></select></label>
+                  <label><span>Download limit</span><select id="host-download-limit"><option value="0" selected>Unlimited</option><option value="1">1 download</option><option value="3">3 downloads</option><option value="10">10 downloads</option></select></label>
+                </div>
+                <label class="lifecycle-switch"><span><strong>Encrypt filename</strong><small>Keep the real name out of host storage</small></span><input id="host-encrypt-filename" type="checkbox" checked><i></i></label>
+                <label class="lifecycle-switch danger"><span><strong>Self-destruct</strong><small>Erase ciphertext and key envelopes after download</small></span><input id="host-self-destruct" type="checkbox"><i></i></label>
+              </div>
+              <button class="primary-button full send-button" id="host-send-button" disabled>Encrypt and send</button>
+            </article>
+
+            <article class="transfer-activity section-card">
+              <div class="section-heading"><div><p class="eyebrow">Live status</p><h3>Transfer activity</h3></div><span class="refresh-note"><span class="status-dot online"></span>Live</span></div>
+              <div class="segmented transfer-filters" role="group" aria-label="Filter transfers">
+                <button class="active" data-host-transfer-filter="all">All</button>
+                <button data-host-transfer-filter="incoming">Inbox</button>
+                <button data-host-transfer-filter="outgoing">Sent</button>
+              </div>
+              <div class="transfer-list" id="host-transfer-list"></div>
+            </article>
+          </div>
+
+          <article class="storage-reliability-card section-card">
+            <div class="section-heading"><div><p class="eyebrow">Reliability and storage</p><h3>Recovery controls</h3></div><span class="reliability-state"><span class="status-dot online"></span><span id="storage-health-label">Storage protected</span></span></div>
+            <div class="storage-metrics">
+              <div><span>Encrypted data</span><strong id="storage-used">—</strong><small id="storage-quota-copy">Loading capacity…</small></div>
+              <div><span>Disk available</span><strong id="storage-free">—</strong><small id="storage-reserved">Checking reservations…</small></div>
+              <div><span>Integrity</span><strong id="storage-integrity">Ready</strong><small id="storage-integrity-copy">Authenticated chunks checked before resumable downloads</small></div>
+            </div>
+            <div class="storage-control-grid">
+              <label><span>Storage quota</span><select id="storage-quota"><option value="0">No app quota</option><option value="5">5 GB</option><option value="10">10 GB</option><option value="25">25 GB</option><option value="50">50 GB</option><option value="100">100 GB</option><option value="250">250 GB</option><option value="500">500 GB</option></select></label>
+              <label><span>Keep disk free</span><select id="storage-minimum-free"><option value="0">No reserve</option><option value="1">1 GB</option><option value="2">2 GB</option><option value="5">5 GB</option><option value="10">10 GB</option></select></label>
+              <label><span>Retention</span><select id="storage-retention"><option value="0">Keep until removed</option><option value="1">1 day</option><option value="7">7 days</option><option value="30">30 days</option><option value="90">90 days</option></select></label>
+              <label><span>Bandwidth</span><select id="storage-bandwidth"><option value="0">Unlimited</option><option value="1">1 Mbps</option><option value="5">5 Mbps</option><option value="10">10 Mbps</option><option value="25">25 Mbps</option><option value="50">50 Mbps</option><option value="100">100 Mbps</option></select></label>
+            </div>
+            <div class="storage-switches">
+              <label class="lifecycle-switch"><span><strong>Automatic cleanup</strong><small>Erase ciphertext after the retention period while keeping its record</small></span><input id="storage-auto-cleanup" type="checkbox" checked><i></i></label>
+              <label class="lifecycle-switch"><span><strong>Private duplicate detection</strong><small>Use a browser-keyed token—never a plaintext file hash</small></span><input id="storage-duplicate-detection" type="checkbox" checked><i></i></label>
+            </div>
+            <div class="storage-actions"><button class="secondary-button" id="storage-diagnostics" type="button">Run integrity check</button><button class="primary-button" id="storage-save" type="button">Save storage controls</button></div>
+          </article>
+        </section>
+
+        <section class="view" data-page="devices">
+          <div class="section-banner devices-banner">
+            <div><span class="banner-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="13" height="10" rx="2"/><path d="M7 19h5M9.5 15v4M18 9h3v9h-6v-1"/></svg></span><p class="eyebrow">Trust and access</p><h2>Trusted devices</h2><p>Approve new browsers first, then decide whether each trusted device can receive files, send files, do both, or access LAN Share at all.</p></div>
+            <div class="banner-count"><strong id="devices-banner-count">0</strong><span>known devices</span></div>
+          </div>
+          <div class="permission-overview-grid">
+            <article class="view-permission"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg></span><div><strong>View only</strong><small>Receive and download files</small></div></article>
+            <article class="upload-permission"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M5 20h14"/></svg></span><div><strong>Upload only</strong><small>Send files without receiving</small></div></article>
+            <article class="full-permission"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11l-3-3M18 7l-3 3M17 17H6l3 3M6 17l3-3"/></svg></span><div><strong>Full access</strong><small>Send, receive and download</small></div></article>
+          </div>
+          <div class="device-toolbar">
+            <div class="segmented" role="group" aria-label="Filter devices">
+              <button class="active" data-filter="all">All</button>
+              <button data-filter="online">Online</button>
+              <button data-filter="offline">Offline</button>
+              <button data-filter="pending">Pending</button>
+              <button data-filter="revoked">Revoked</button>
+            </div>
+            <span class="refresh-note"><span class="status-dot online"></span>Updates automatically</span>
+          </div>
+          <div class="device-grid" id="device-grid"></div>
+        </section>
+
+        <section class="view" data-page="management">
+          <div class="section-banner management-banner">
+            <div><span class="banner-icon"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5M8 17h3"/></svg></span><p class="eyebrow">Phase 7 management</p><h2>History and control</h2><p>Search every transfer, review security activity, remove old records, and keep device access under control.</p></div>
+            <div class="banner-count"><strong id="management-total-count">0</strong><span>transfer records</span></div>
+          </div>
+
+          <div class="management-metrics">
+            <article><span>Transfers</span><strong id="management-transfer-count">0</strong><small>Complete local history</small></article>
+            <article><span>Stored files</span><strong id="management-stored-count">0</strong><small>Encrypted payloads available</small></article>
+            <article><span>Known devices</span><strong id="management-device-count">0</strong><small>Trusted, pending and revoked</small></article>
+            <article><span>Security events</span><strong id="management-security-count">0</strong><small>Pairing and access changes</small></article>
+          </div>
+
+          <div class="management-layout">
+            <article class="section-card history-card">
+              <div class="section-heading"><div><p class="eyebrow">Transfer history</p><h3>Find and manage files</h3></div><span class="refresh-note"><span class="status-dot online"></span>Live</span></div>
+              <div class="history-toolbar">
+                <label class="history-search"><span class="sr-only">Search transfer history</span><input id="history-search" type="search" placeholder="Search filename or device…" autocomplete="off"></label>
+                <select id="history-direction-filter" aria-label="Filter transfer direction"><option value="all">All directions</option><option value="incoming">Incoming</option><option value="outgoing">Outgoing</option></select>
+                <select id="history-status-filter" aria-label="Filter transfer status"><option value="all">All statuses</option><option value="active">Available</option><option value="completed">Sent or completed</option><option value="failed">Failed or paused</option><option value="unavailable">Expired or removed</option></select>
+              </div>
+              <div class="transfer-list history-transfer-list" id="history-transfer-list"></div>
+              <div class="history-bulk-actions"><span>Clear records and their stored ciphertext</span><div><button class="secondary-button" type="button" data-clear-history="completed">Clear completed</button><button class="secondary-button" type="button" data-clear-history="failed">Clear failed</button><button class="danger-button" type="button" data-clear-history="all">Clear all</button></div></div>
+            </article>
+
+            <article class="section-card activity-card">
+              <div class="section-heading"><div><p class="eyebrow">Notifications</p><h3>Activity timeline</h3></div><button class="text-button" id="clear-activity" type="button">Clear activity</button></div>
+              <label class="activity-filter"><span>Show</span><select id="activity-category-filter"><option value="all">All activity</option><option value="transfer">Transfers</option><option value="device">Devices</option><option value="security">Security</option><option value="storage">Storage</option><option value="system">System</option></select></label>
+              <div class="activity-list" id="activity-list"></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="view" data-page="system">
+          <div class="section-banner system-banner">
+            <div><span class="banner-icon"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="m8 12 2 2 5-5M15 15h2"/></svg></span><p class="eyebrow">Phase 8 hardening</p><h2>System readiness</h2><p>Verify the listener, local certificate, storage reserve, runtime dependencies, and browser capabilities before relying on this host.</p></div>
+            <div class="health-orb" id="system-health-orb"><strong>—</strong><span>not checked</span></div>
+          </div>
+
+          <div class="system-layout">
+            <article class="section-card diagnostics-card">
+              <div class="section-heading"><div><p class="eyebrow">Connection diagnostics</p><h3>Host and browser checks</h3></div><button class="primary-button compact" id="system-run-diagnostics" type="button">Run diagnostics</button></div>
+              <p class="system-intro" id="system-diagnostic-summary" role="status" aria-live="polite">Run a fresh check after changing certificates, firewall rules, networks, or ports.</p>
+              <div class="diagnostic-list" id="system-check-list"></div>
+              <div class="browser-capabilities" id="browser-capabilities"></div>
+              <details class="system-details"><summary>Technical details</summary><dl id="system-technical-details"></dl></details>
+            </article>
+
+            <div class="system-side-stack">
+              <article class="section-card backup-card">
+                <div class="section-heading"><div><p class="eyebrow">Settings backup</p><h3>Export or restore controls</h3></div></div>
+                <p>Backups include storage, retention, bandwidth, duplicate detection, and whether pairing PIN protection is enabled. Secrets and files are never included.</p>
+                <div class="system-actions"><button class="secondary-button" id="settings-export" type="button">Export settings</button><button class="secondary-button" id="settings-import-button" type="button">Restore settings</button><input id="settings-import-file" type="file" accept="application/json,.json" hidden></div>
+              </article>
+
+              <article class="section-card schema-card">
+                <div class="section-heading"><div><p class="eyebrow">Data compatibility</p><h3>Schema versions</h3></div><span class="schema-ready" id="schema-ready">Pending</span></div>
+                <dl id="schema-version-list"><div><dt>Run diagnostics</dt><dd>—</dd></div></dl>
+              </article>
+
+              <article class="section-card recovery-card">
+                <div class="section-heading"><div><p class="eyebrow">Browser identity</p><h3>Encrypted key recovery</h3></div></div>
+                <p>Protect this browser's private transfer identity with a separate recovery password. The private key never reaches the Python host.</p>
+                <button class="secondary-button" id="open-key-recovery" type="button">Open recovery controls</button>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" data-page="connect">
+          <div class="connect-layout">
+            <article class="pair-card">
+              <p class="eyebrow">Secure QR pairing</p>
+              <h2>Request a trusted device</h2>
+              <p>Each QR link works once and expires after five minutes. The host must approve the browser before it receives a session.</p>
+              <div class="qr-frame"><img class="qr-image host-qr-image" src="/api/qr.svg" alt="Single-use QR code for pairing a trusted device"></div>
+              <div class="pair-address"><span id="pair-address">Loading address…</span><button class="icon-button copy-url" data-copy-pair="true" aria-label="Copy pairing address"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg></button></div>
+              <div class="pair-expiry"><span class="status-dot online"></span><span id="pair-expiry-label">Link expires in 5:00</span><button id="rotate-pair-link" type="button">New link</button></div>
+            </article>
+            <div class="connect-guide">
+              <p class="eyebrow">Pairing protection</p>
+              <h2>Host-controlled trust</h2>
+              <article class="pairing-security-card">
+                <div><span class="security-state-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg></span><div><strong>Pairing PIN</strong><small id="pairing-pin-state">Optional PIN is off</small></div></div>
+                <div class="pairing-pin-value" id="pairing-pin-value" hidden><span>Current PIN</span><strong id="host-pairing-pin">••••••</strong></div>
+                <div class="pairing-security-actions"><button id="pairing-pin-toggle" class="secondary-button" type="button">Enable PIN</button><button id="rotate-pairing-pin" class="text-button" type="button" hidden>Rotate PIN</button></div>
+              </article>
+              <p class="eyebrow trust-steps-label">Three trust steps</p>
+              <ol class="steps">
+                <li><span>1</span><div><strong>Use the same network</strong><p>Connect both this computer and the other device to the same Wi-Fi router.</p></div></li>
+                <li><span>2</span><div><strong>Scan and request access</strong><p>Name the browser and enter the pairing PIN when the host has enabled one.</p></div></li>
+                <li><span>3</span><div><strong>Approve on this host</strong><p>Confirm the device name, type and IP before granting a trusted session.</p></div></li>
+              </ol>
+              <div class="network-note"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg><div><strong>Local and encrypted</strong><p>Trusted browsers keep their private identity keys; the host stores only public keys and encrypted transfer data.</p></div></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="client-shell" id="client-shell" hidden>
+      <header class="mobile-header">
+        <a class="brand" href="#home">
+          <span class="brand-mark"><svg viewBox="0 0 48 48"><path d="M14 16.5A6.5 6.5 0 1 0 14 29.5M34 16.5A6.5 6.5 0 1 1 34 29.5M17 23h14"/><circle cx="14" cy="23" r="3"/><circle cx="34" cy="23" r="3"/></svg></span>
+            <span><strong>LAN Share</strong><small>v3.7.1</small></span>
+        </a>
+        <div class="mobile-header-actions">
+          <button class="privacy-toggle mobile-privacy-toggle" type="button" aria-pressed="false" aria-label="Turn on File Safe View">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="M8.5 12s1.3-2.5 3.5-2.5 3.5 2.5 3.5 2.5-1.3 2.5-3.5 2.5S8.5 12 8.5 12Z"/><circle cx="12" cy="12" r="1"/></svg>
+            <span class="privacy-toggle-label">Files</span>
+            <i aria-hidden="true"></i>
+          </button>
+          <button class="icon-button theme-toggle" aria-label="Toggle color theme"><svg class="sun-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"/></svg><svg class="moon-icon" viewBox="0 0 24 24"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg></button>
+        </div>
+      </header>
+
+      <main class="mobile-main" id="mobile-main" tabindex="-1">
+        <section class="mobile-page active" data-mobile-page="home">
+          <div class="mobile-connection-hero">
+            <div class="connection-art"><span class="connection-ripple ripple-one"></span><span class="connection-ripple ripple-two"></span><span class="phone-node"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M10 5h4M11 19h2"/></svg></span><span class="connection-line"></span><span class="computer-node"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span></div>
+            <span class="connected-badge"><span class="pulse-dot"></span>Connected</span>
+            <h1>You're on <span id="mobile-host-name">LAN Share</span></h1>
+            <p>Your device is registered and visible to the host computer.</p>
+          </div>
+
+          <article class="mobile-device-card">
+            <div class="device-avatar mobile"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M10 5h4M11 19h2"/></svg></div>
+            <div><span class="meta-label">This device</span><strong class="current-device-name">Registering…</strong><small><span class="status-dot online"></span> Online now</small></div>
+            <button class="icon-button rename-button" aria-label="Rename this device"><svg viewBox="0 0 24 24"><path d="m4 20 4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z"/><path d="m14 7 3 3"/></svg></button>
+          </article>
+
+          <article class="mobile-access-card" id="mobile-access-card">
+            <span class="mobile-access-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+            <div><span class="meta-label">Host permission</span><strong id="mobile-access-label">Full access</strong><small id="mobile-access-copy">Send, receive and download files</small></div>
+          </article>
+
+          <div class="mobile-stats">
+            <article><span class="status-dot online"></span><strong id="mobile-online-count">0</strong><small>Online</small></article>
+            <article><svg viewBox="0 0 24 24"><path d="M5 12.5a10 10 0 0 1 14 0M8 16a6 6 0 0 1 8 0M11 19.5a1.5 1.5 0 0 1 2 0"/></svg><strong>LAN</strong><small>Network</small></article>
+            <article><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg><strong>Local</strong><small>Connection</small></article>
+          </div>
+
+          <div class="quick-actions">
+            <button id="mobile-send-shortcut" data-mobile-view="send"><span class="quick-icon send"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M5 20h14"/></svg></span><strong>Send files</strong><small>Choose one or more devices</small></button>
+            <button id="mobile-transfers-shortcut" data-mobile-view="inbox"><span class="quick-icon inbox"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 19h14"/></svg></span><strong>Open transfers</strong><small id="mobile-inbox-summary">No waiting files</small></button>
+          </div>
+
+          <div class="mobile-recent-block">
+            <div class="section-heading"><div><p class="eyebrow">Recent</p><h3>Your transfers</h3></div><button class="text-button" data-mobile-view="inbox">View all</button></div>
+            <div class="transfer-list compact-transfers" id="mobile-recent-transfers"></div>
+          </div>
+
+          <div class="phase-note"><span>Phase 8</span><div><strong>Ready for daily use</strong><p>Encrypted identity recovery and production safeguards now protect this browser.</p></div></div>
+        </section>
+
+        <section class="mobile-page" data-mobile-page="send">
+          <div class="mobile-section-heading"><p class="eyebrow">Private transfer</p><h1>Send files</h1><p>Select one or more recipients, then choose or drop one or more files.</p></div>
+          <div class="permission-notice" id="mobile-send-permission-notice" hidden><span>View only</span><div><strong>Sending is disabled</strong><p>The host has limited this device to receiving and downloading files.</p></div></div>
+          <article class="mobile-compose-card" id="mobile-compose-card">
+            <div class="compose-step"><span>1</span><div><strong>Choose recipients</strong><small>Each device receives its own encrypted copy</small></div></div>
+            <div class="recipient-list mobile-recipients" id="mobile-recipient-list"></div>
+            <div class="compose-step second"><span>2</span><div><strong>Add files</strong><small>Tap below or drag files into the area</small></div></div>
+            <div class="drop-zone mobile-drop" id="mobile-drop-zone" tabindex="0" role="button" aria-label="Choose files to send">
+              <input id="mobile-file-input" type="file" multiple hidden>
+              <span class="drop-icon"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M5 20h14"/></svg></span>
+              <strong>Tap to choose files</strong>
+              <p>Documents, photos, videos, and more</p>
+            </div>
+            <div class="upload-queue" id="mobile-upload-queue"></div>
+            <div class="transfer-security-panel mobile-security-panel">
+              <div class="encryption-readiness"><span class="security-state-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg></span><div><strong>End-to-end encryption</strong><small id="mobile-encryption-state">Preparing this browser's identity…</small></div></div>
+              <div class="lifecycle-options">
+                <label><span>Expires</span><select id="mobile-transfer-expiry"><option value="0">Never</option><option value="3600">1 hour</option><option value="86400" selected>24 hours</option><option value="604800">7 days</option></select></label>
+                <label><span>Download limit</span><select id="mobile-download-limit"><option value="0" selected>Unlimited</option><option value="1">1 download</option><option value="3">3 downloads</option><option value="10">10 downloads</option></select></label>
+              </div>
+              <label class="lifecycle-switch"><span><strong>Encrypt filename</strong><small>Hide the real name from host storage</small></span><input id="mobile-encrypt-filename" type="checkbox" checked><i></i></label>
+              <label class="lifecycle-switch danger"><span><strong>Self-destruct</strong><small>Erase after the first download</small></span><input id="mobile-self-destruct" type="checkbox"><i></i></label>
+            </div>
+            <button class="primary-button full send-button" id="mobile-send-button" disabled>Encrypt and send</button>
+          </article>
+        </section>
+
+        <section class="mobile-page" data-mobile-page="inbox">
+          <div class="mobile-section-heading"><p class="eyebrow">Device-specific files</p><h1>Transfers</h1><p>Incoming files and delivery states for files you sent.</p></div>
+          <div class="segmented mobile-transfer-filters" role="group" aria-label="Filter mobile transfers">
+            <button id="mobile-incoming-filter" class="active" data-mobile-transfer-filter="incoming">Inbox <span id="mobile-inbox-count">0</span></button>
+            <button id="mobile-outgoing-filter" data-mobile-transfer-filter="outgoing">Sent</button>
+          </div>
+          <div class="transfer-list mobile-transfer-list" id="mobile-transfer-list"></div>
+        </section>
+
+        <section class="mobile-page" data-mobile-page="device">
+          <div class="mobile-section-heading"><p class="eyebrow">Persistent identity</p><h1>Your device</h1><p>This browser keeps one stable identity across visits and name changes.</p></div>
+          <article class="profile-card">
+            <div class="profile-glow"></div>
+            <div class="device-avatar large mobile"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M10 5h4M11 19h2"/></svg></div>
+            <h2 class="current-device-name">Your device</h2>
+            <span class="connected-badge"><span class="status-dot online"></span>Online</span>
+            <dl><div><dt>Device type</dt><dd id="profile-type">Mobile</dd></div><div><dt>Trust</dt><dd id="profile-trust">Trusted</dd></div><div><dt>Permission</dt><dd id="profile-permission">Full access</dd></div><div><dt>IP address</dt><dd id="profile-ip">—</dd></div><div><dt>Registered</dt><dd id="profile-registered">—</dd></div><div><dt>Paired by</dt><dd id="profile-pair-method">Browser</dd></div></dl>
+            <button class="secondary-button rename-button"><svg viewBox="0 0 24 24"><path d="m4 20 4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z"/><path d="m14 7 3 3"/></svg>Rename device</button>
+          </article>
+          <article class="device-pair-strip">
+            <div><p class="eyebrow">Add another device</p><strong>Use the host dashboard QR</strong><small>For security, only the host displays the current single-use pairing code.</small></div>
+            <span class="trusted-device-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+          </article>
+          <article class="privacy-entry-card">
+            <span class="privacy-entry-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="M8.5 12s1.3-2.5 3.5-2.5 3.5 2.5 3.5 2.5-1.3 2.5-3.5 2.5S8.5 12 8.5 12Z"/></svg></span>
+            <div><p class="eyebrow">Transfer privacy</p><strong>File Safe View</strong><small class="privacy-entry-status">Currently off</small></div>
+            <button class="text-button privacy-settings-button" type="button">Configure</button>
+          </article>
+        </section>
+      </main>
+
+      <nav class="bottom-nav four-items" aria-label="Mobile sections">
+        <button class="active" data-mobile-view="home"><svg viewBox="0 0 24 24"><path d="m3 11 9-8 9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1v-9Z"/></svg><span>Home</span></button>
+        <button id="bottom-send-button" data-mobile-view="send"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M5 20h14"/></svg><span>Send</span></button>
+        <button id="bottom-transfers-button" data-mobile-view="inbox"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 19h14"/></svg><span>Transfers</span><i id="bottom-inbox-badge" hidden>0</i></button>
+        <button data-mobile-view="device"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M10 5h4M11 19h2"/></svg><span>Device</span></button>
+      </nav>
+    </div>
+
+    <div class="modal-backdrop" id="name-modal" hidden>
+      <section class="name-modal" role="dialog" aria-modal="true" aria-labelledby="name-modal-title">
+        <div class="modal-illustration"><span></span><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M10 5h4M11 19h2"/></svg></div>
+        <p class="eyebrow">Welcome to LAN Share</p>
+        <h2 id="name-modal-title">Name this device</h2>
+        <p>Choose something you'll recognize on the host dashboard.</p>
+        <form id="name-form">
+          <label for="device-name">Device name</label>
+          <input id="device-name" name="device-name" maxlength="40" autocomplete="off" required>
+          <div class="pairing-pin-field" id="pairing-pin-row" hidden><label for="pairing-pin">Pairing PIN</label><input id="pairing-pin" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" autocomplete="one-time-code" placeholder="4–6 digits"></div>
+          <small id="name-error" role="alert"></small>
+          <button class="primary-button full" type="submit">Connect device</button>
+          <button class="modal-cancel" id="name-cancel" type="button" hidden>Cancel</button>
+        </form>
+      </section>
+    </div>
+
+    <div class="modal-backdrop privacy-modal-backdrop" id="privacy-modal" hidden>
+      <section class="privacy-modal" role="dialog" aria-modal="true" aria-labelledby="privacy-modal-title">
+        <header class="privacy-modal-head">
+          <div>
+            <p class="eyebrow">Transfer settings</p>
+            <h2 id="privacy-modal-title">Privacy &amp; downloads</h2>
+            <p>Protect file information and choose how verified downloads are saved on this browser.</p>
+          </div>
+          <button class="icon-button" id="privacy-modal-close" type="button" aria-label="Close transfer settings">×</button>
+        </header>
+
+        <div class="privacy-live-card">
+          <span class="privacy-live-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+          <div><strong id="privacy-live-title">File Safe View is off</strong><small id="privacy-live-copy">Transfer filenames and metadata are visible.</small></div>
+          <button class="privacy-master-button" id="privacy-master-button" type="button">Turn on</button>
+        </div>
+
+        <div class="privacy-setting-group">
+          <div class="privacy-setting-heading"><strong>Protection style</strong><small>Redacted is recommended for screenshots and shared spaces.</small></div>
+          <div class="privacy-mode-grid" role="radiogroup" aria-label="Safe View style">
+            <button type="button" data-privacy-mode="blur"><span>Blur</span><small>Softly obscure values</small></button>
+            <button class="selected" type="button" data-privacy-mode="redacted"><span>Redacted</span><small>Use generic labels</small></button>
+            <button type="button" data-privacy-mode="maximum"><span>Maximum</span><small>Hide names, details and extensions</small></button>
+          </div>
+        </div>
+
+        <div class="privacy-setting-group key-recovery-group" id="key-recovery-group">
+          <div class="privacy-setting-heading"><strong>Encrypted device-key recovery</strong><small>Your recovery password and private key stay inside this browser.</small></div>
+          <label class="recovery-password-row" for="key-recovery-password"><span><strong>Recovery password</strong><small>Use at least 10 characters. LAN Share cannot recover a forgotten password.</small></span><input id="key-recovery-password" type="password" minlength="10" autocomplete="new-password" placeholder="10+ characters"></label>
+          <div class="system-actions"><button class="secondary-button" id="key-export" type="button">Export encrypted key</button><button class="secondary-button" id="key-import-button" type="button">Import encrypted key</button><input id="key-import-file" type="file" accept="application/json,.lanshare-key" hidden></div>
+          <p class="recovery-warning">Import is allowed only when the recovery file belongs to this registered device. It replaces this browser's current identity after confirmation.</p>
+        </div>
+
+        <div class="privacy-setting-group">
+          <div class="privacy-setting-heading"><strong>File information to protect</strong><small>These controls affect only sent and received file surfaces.</small></div>
+          <div class="privacy-check-grid">
+            <label><span><strong>File names</strong><small>Queues and transfer lists</small></span><input id="privacy-file-names" type="checkbox" checked><i></i></label>
+            <label><span><strong>File metadata</strong><small>Sizes, dates, speed and ETA</small></span><input id="privacy-metadata" type="checkbox" checked><i></i></label>
+          </div>
+        </div>
+
+        <div class="privacy-setting-group privacy-behavior-grid">
+          <label class="privacy-select-row" for="privacy-idle-seconds"><span><strong>Auto-protect after inactivity</strong><small>Safe View stays on until you reveal it.</small></span><select id="privacy-idle-seconds"><option value="0">Never</option><option value="30">30 seconds</option><option value="60" selected>1 minute</option><option value="300">5 minutes</option></select></label>
+          <label class="privacy-switch-row"><span><strong>Protect when window loses focus</strong><small>Useful before switching to a call or presentation.</small></span><input id="privacy-window-blur" type="checkbox" checked><i></i></label>
+          <label class="privacy-switch-row"><span><strong>Redacted notifications</strong><small>Use “File received” instead of a filename.</small></span><input id="privacy-notifications" type="checkbox" checked><i></i></label>
+          <label class="privacy-switch-row"><span><strong>Generic download names</strong><small>Prevent browser download UI from exposing names.</small></span><input id="privacy-downloads" type="checkbox" checked><i></i></label>
+          <label class="privacy-switch-row"><span><strong>Keep file extensions</strong><small>Show only the file type, such as .pdf.</small></span><input id="privacy-extensions" type="checkbox" checked><i></i></label>
+          <label class="privacy-switch-row"><span><strong>Reveal blur on hover</strong><small>Available only with Blur mode.</small></span><input id="privacy-hover-reveal" type="checkbox"><i></i></label>
+        </div>
+
+        <div class="privacy-setting-group">
+          <div class="privacy-setting-heading"><strong>Download destination</strong><small id="download-destination-copy">Mobile downloads always use the browser's default Downloads location.</small></div>
+          <label class="privacy-select-row download-destination-row" for="download-destination"><span><strong>Desktop behavior</strong><small>Mobile never opens a folder picker.</small></span><select id="download-destination"><option value="ask">Ask where to save</option><option value="downloads">System Downloads</option></select></label>
+        </div>
+
+        <div class="privacy-shortcut"><kbd>Alt</kbd><span>+</span><kbd>Shift</kbd><span>+</span><kbd>H</kbd><p>Toggle Safe View instantly. Hold the shield button to peek temporarily.</p></div>
+        <div class="privacy-limit-note"><strong>File-only protection</strong><p>Device names, permissions, network addresses, IP details, and pairing QR codes always remain unchanged. File Safe View is visual protection, not filename encryption.</p></div>
+        <footer class="privacy-modal-actions"><button class="modal-cancel" id="privacy-reset" type="button">Restore recommended settings</button><button class="primary-button" id="privacy-done" type="button">Done</button></footer>
+      </section>
+    </div>
+
+    <div class="modal-backdrop" id="revoke-modal" hidden>
+      <section class="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="revoke-modal-title">
+        <span class="confirm-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 9 6 6M15 9l-6 6"/></svg></span>
+        <p class="eyebrow">Device revoke</p>
+        <h2 id="revoke-modal-title">Revoke this device?</h2>
+        <p id="revoke-modal-copy"><strong id="revoke-device-name">This device</strong> will immediately lose access to transfers and appear offline. Its record and transfer history will remain available to the host.</p>
+        <div class="confirm-actions"><button class="modal-cancel" id="revoke-cancel" type="button">Cancel</button><button class="danger-button" id="revoke-confirm" type="button">Revoke access</button></div>
+      </section>
+    </div>
+
+    <div class="modal-backdrop trust-state-backdrop" id="pending-approval" hidden>
+      <section class="trust-state-card" role="alertdialog" aria-modal="true" aria-labelledby="pending-title">
+        <span class="trust-state-icon pending"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+        <p class="eyebrow">Pairing request</p>
+        <h2 id="pending-title">Waiting for host approval</h2>
+        <p><strong id="pending-device-name">This device</strong> is visible on the host Devices page. Confirm its name, type and IP there before approving it.</p>
+        <span class="pending-pulse"><i></i>Checking automatically</span>
+        <button class="secondary-button" id="pending-check" type="button">Check now</button>
+      </section>
+    </div>
+
+    <div class="modal-backdrop trust-state-backdrop" id="session-ended" hidden>
+      <section class="trust-state-card" role="alertdialog" aria-modal="true" aria-labelledby="session-ended-title">
+        <span class="trust-state-icon expired"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="M9 9l6 6M15 9l-6 6"/></svg></span>
+        <p class="eyebrow">Trusted session</p>
+        <h2 id="session-ended-title">Pair this browser again</h2>
+        <p id="session-ended-copy">This trusted session ended. Scan the current QR code on the host dashboard to establish a new one.</p>
+        <button class="secondary-button" id="session-check" type="button">Check session</button>
+      </section>
+    </div>
+
+    <div class="modal-backdrop access-blocked-backdrop" id="access-blocked" hidden>
+      <section class="access-blocked-card" role="alertdialog" aria-modal="true" aria-labelledby="access-blocked-title">
+        <span class="access-blocked-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 9 6 6M15 9l-6 6"/></svg></span>
+        <p class="eyebrow">Access control</p>
+        <h2 id="access-blocked-title">Device access revoked</h2>
+        <p>The host has revoked this browser's LAN Share access. Ask the host to restore it from the Devices page.</p>
+        <button class="secondary-button" id="access-check" type="button">Check access again</button>
+      </section>
+    </div>
+
+    <div class="toast-region" id="toast-region" aria-live="polite"></div>
+  </body>
+</html>

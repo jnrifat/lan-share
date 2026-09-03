@@ -1,0 +1,103 @@
+name: Build and publish LAN Share v3.7.1
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  windows-release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: 'pip'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install build dependencies
+        run: python -m pip install -r requirements-build.txt
+
+      - name: Run Python tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Run browser cryptography tests
+        run: node tests/frontend_crypto_test.js
+
+      - name: Run hardening review
+        run: python scripts/hardening_review.py
+
+      - name: Build branded Windows executable
+        shell: cmd
+        run: build_windows.bat --no-pause
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup --yes --no-progress
+
+      - name: Build Windows installer
+        shell: pwsh
+        run: |
+          $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+          if (-not (Test-Path $iscc)) {
+            $iscc = Join-Path $env:ProgramFiles 'Inno Setup 6\ISCC.exe'
+          }
+          & $iscc 'installer\LANShare-v3.7.1.iss'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Generate SHA-256 checksums
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path release | Out-Null
+          $files = @(
+            'dist/LANShare-v3.7.1.exe',
+            'installer/output/LAN-Share-v3.7.1-Setup.exe'
+          )
+          $lines = foreach ($file in $files) {
+            $hash = (Get-FileHash $file -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$hash  $file"
+          }
+          $lines | Set-Content -Encoding ascii 'release/CHECKSUMS-SHA256.txt'
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LANShare-v3.7.1-Windows
+          if-no-files-found: error
+          path: |
+            dist/LANShare-v3.7.1.exe
+            installer/output/LAN-Share-v3.7.1-Setup.exe
+            release/CHECKSUMS-SHA256.txt
+            RELEASE_NOTES_v3.7.1.md
+
+      - name: Publish or refresh GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = 'v3.7.1'
+          $assets = @(
+            'dist/LANShare-v3.7.1.exe',
+            'installer/output/LAN-Share-v3.7.1-Setup.exe',
+            'release/CHECKSUMS-SHA256.txt'
+          )
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag @assets --clobber
+            gh release edit $tag --title 'LAN Share v3.7.1' --notes-file 'RELEASE_NOTES_v3.7.1.md'
+          } else {
+            gh release create $tag @assets --target '${{ github.sha }}' --title 'LAN Share v3.7.1' --notes-file 'RELEASE_NOTES_v3.7.1.md'
+          }
